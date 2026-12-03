@@ -12,8 +12,9 @@ import yaml
 class SourceConfig(BaseModel):
     key: str = Field(pattern=r"^[a-z0-9-]+$")
     name: str
-    adapter: Literal["bis", "fsb", "imf"] = "bis"
+    adapter: Literal["bis", "fsb", "imf", "ecb", "fed", "boj", "psr"] = "bis"
     directory: HttpUrl
+    research_directory: HttpUrl | None = None
     allowed_hosts: list[str] = Field(min_length=1)
     interval_minutes: int = Field(ge=1)
     initial_days: int = Field(ge=1)

@@ -44,6 +44,54 @@ additional_sources:
       - '\b(?:cross[- ]border|international|global)\b.{0,28}\b(?:payments?|payment systems?|remittances?)\b'
       - '\b(?:payments?|remittances?|settlement)\b.{0,45}\bcross[- ]border\b'
       - '\b(?:international remittances?|remittance corridors?|ISO\s*20022)\b'
+  - key: ecb
+    name: ECB
+    adapter: ecb
+    directory: https://www.ecb.europa.eu/press/intro/publications/html/index.en.html
+    research_directory: https://www.ecb.europa.eu/press/research-publications/working-papers/html/index.en.html
+    allowed_hosts: [www.ecb.europa.eu, ecb.europa.eu]
+    interval_minutes: 60
+    initial_days: 900
+    overlap_days: 30
+    max_directory_pages: 6
+    topic_patterns:
+      - '\b(?:cross[- ]border|cross[- ]currency|international)\b.{0,45}\b(?:payments?|settlement|remittances?)\b'
+      - '\b(?:international remittances?|ISO\s*20022|interlinking (?:fast )?payment systems?)\b'
+  - key: fed
+    name: Federal Reserve
+    adapter: fed
+    directory: https://www.federalreserve.gov/econres/notes/feds-notes/default.htm
+    allowed_hosts: [www.federalreserve.gov, federalreserve.gov]
+    interval_minutes: 60
+    initial_days: 540
+    overlap_days: 30
+    max_directory_pages: 3
+    topic_patterns:
+      - '\b(?:cross[- ]border|international)\b.{0,28}\b(?:payments?|remittances?)\b'
+      - '\b(?:payments?|remittances?)\b.{0,35}\bcross[- ]border\b'
+      - '\b(?:international remittances?|correspondent banking|ISO\s*20022)\b'
+  - key: boj
+    name: Bank of Japan
+    adapter: boj
+    directory: https://www.boj.or.jp/en/research/brp/psr/index.htm
+    allowed_hosts: [www.boj.or.jp, boj.or.jp]
+    interval_minutes: 60
+    initial_days: 1100
+    overlap_days: 30
+    max_directory_pages: 1
+    topic_patterns:
+      - '\b(?:cross[- ]border|international)\b.{0,35}\b(?:payments?|remittances?)\b'
+  - key: psr
+    name: Payment Systems Regulator
+    adapter: psr
+    directory: https://www.psr.org.uk/our-work/market-reviews/market-review-into-cross-border-interchange-fees/
+    allowed_hosts: [www.psr.org.uk, psr.org.uk]
+    interval_minutes: 60
+    initial_days: 1150
+    overlap_days: 45
+    max_directory_pages: 1
+    topic_patterns:
+      - '\bcross[- ]border\b.{0,45}\b(?:interchange fees|payments?|remittances?)\b'
 limits:
   request_timeout_seconds: 20
   max_html_bytes: 3000000

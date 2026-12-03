@@ -3,15 +3,141 @@ from unittest import TestCase
 
 import httpx
 
+from payments_monitor.boj import BojSource
 from payments_monitor.config import load_settings
+from payments_monitor.ecb import EcbSource
+from payments_monitor.fed import FedSource
 from payments_monitor.fsb import FsbSource
 from payments_monitor.imf import ImfSource
+from payments_monitor.psr import PsrSource
 
 
 class AddedSourceTests(TestCase):
     def setUp(self):
         self.settings = load_settings()
         self.configs = {source.key: source for source in self.settings.sources}
+
+    def test_ecb_reads_year_archive_and_canonicalizes_pdf_links(self):
+        pdf = "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3202.en.pdf"
+        topical = """
+        <main><div class="definition-list"><dl><dt>12 May 2026</dt><dd>
+          <div class="category">PRESS RELEASE</div>
+          <div class="title"><a href="/press/example.en.pdf">Cross-border payments announcement</a></div>
+        </dd></dl></div></main>
+        """
+        research = '<dl data-snippets="papers-2026.include.en.html,papers-2025.include.en.html"></dl>'
+        archive = f"""
+        <dt isodate="2026-03-23">23 March 2026</dt><dd>
+          <div class="category">No. 3202</div>
+          <div class="title"><a href="{pdf}?filename-cache">Interlinking payment systems and trade flows</a></div>
+          <div class="content-box"><dl><dt>Abstract</dt><dd>Research on international settlement.</dd></dl></div>
+        </dd>
+        """
+        paths = []
+
+        def respond(request):
+            path = request.url.path
+            paths.append(path)
+            page = archive if path.endswith("papers-2026.include.en.html") else (
+                research if "/working-papers/" in path else topical
+            )
+            return httpx.Response(200, html=page)
+
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            source = EcbSource(self.settings, client, self.configs["ecb"])
+            self.assertEqual([item.url for item in source.discover(date(2026, 1, 1))], [pdf])
+            item = source.publication(pdf)
+            self.assertEqual(item.report_type, "research")
+            self.assertEqual(item.stable_id, "working-paper:3202")
+            self.assertEqual(item.published_on, date(2026, 3, 23))
+            self.assertEqual(item.abstract, "Research on international settlement.")
+            self.assertEqual(item.documents[0].role, "main")
+            self.assertFalse(any("papers-2025" in path for path in paths))
+
+    def test_fed_uses_research_text_without_treating_cited_pdf_as_its_report(self):
+        path = "/econres/notes/feds-notes/cross-border-payments-20260826.html"
+        url = "https://www.federalreserve.gov" + path
+        index = f"""
+        <div id="content"><div class="feds-note"><time>August 26, 2026</time>
+          <h5><a href="{path}">Cross-border payments</a></h5></div>
+          <div class="feds-note"><time>August 25, 2026</time>
+          <h5><a href="/econres/notes/feds-notes/international-trade-20260825.html">International trade</a></h5></div>
+        </div>
+        """
+        detail = """
+        <meta name="citation_title" content="Cross-border payments">
+        <meta name="citation_publication_date" content="08-26-2026">
+        <div id="content"><div><h3>Cross-border payments</h3><p>Research on correspondent banking.</p>
+          <p>See <a href="/unrelated.pdf">an underlying document</a>.</p></div></div>
+        """
+
+        def respond(request):
+            return httpx.Response(200, html=detail if request.url.path == path else index)
+
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            source = FedSource(self.settings, client, self.configs["fed"])
+            self.assertEqual([item.url for item in source.discover(date(2026, 1, 1))], [url])
+            item = source.publication(url)
+            self.assertEqual(item.published_on, date(2026, 8, 26))
+            self.assertIn("Research on correspondent banking.", item.html_body)
+            self.assertEqual(item.documents, ())
+
+    def test_boj_selects_the_cross_border_chapter_as_the_primary_pdf(self):
+        report = "https://www.boj.or.jp/en/research/brp/psr/psr240910.htm"
+        directory = f"""
+        <main id="contents"><table class="js-tbl"><tbody><tr><td>Sept. 10, 2024</td>
+          <td><a href="{report}">Payment and Settlement Systems Report</a></td>
+        </tr></tbody></table></main>
+        """
+        detail = """
+        <main id="contents"><h1>Payment and Settlement Systems Report</h1>
+          <div class="outline"><p>September 10, 2024</p><ol>
+          <li><a href="data/preface.pdf">Preface [PDF 233KB]</a></li>
+          <li><a href="data/g20.pdf">G20 Deliberations on Cross-Border Payments [PDF 1,053KB]</a></li>
+          </ol></div></main>
+        """
+
+        def respond(request):
+            return httpx.Response(200, html=detail if str(request.url) == report else directory)
+
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            source = BojSource(self.settings, client, self.configs["boj"])
+            self.assertEqual(source.discover(date(2024, 9, 1))[0].published_on, date(2024, 9, 10))
+            item = source.publication(report)
+            self.assertEqual(item.documents[0].role, "attachment")
+            self.assertEqual(item.documents[1].role, "main")
+            self.assertTrue(item.documents[1].url.endswith("/data/g20.pdf"))
+            self.assertIn("G20 Deliberations on Cross-Border Payments", item.abstract)
+
+    def test_psr_resolves_short_publication_links_and_links_review_stages(self):
+        alias = "https://www.psr.org.uk/mr22-2-7-cross-border-interchange-fees-final-report"
+        final = "https://www.psr.org.uk/publications/market-reviews/final-report"
+        interim = "https://www.psr.org.uk/publications/market-reviews/interim-report"
+        index = f"""
+        <div class="m-rte"><ul>
+          <li><a href="{alias}">MR22/2.7 Cross-border interchange fees: Final report</a></li>
+          <li><a href="{interim}/">MR22/2.6 Cross-border interchange fees interim report</a></li>
+          <li><a href="/news/cross-border-interchange-fees">Cross-border interchange fees announcement</a></li>
+        </ul></div>
+        """
+        detail = f"""
+        <link rel="canonical" href="{final}/">
+        <h1 class="m-banner__heading">MR22/2.7 Cross-border interchange fees: Final report</h1>
+        <p class="m-banner__summary">13/12/2024</p>
+        <a class="m-banner__btn" href="/media/final.pdf">View</a>
+        """
+
+        def respond(request):
+            return httpx.Response(200, html=detail if str(request.url) == alias else index)
+
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            source = PsrSource(self.settings, client, self.configs["psr"])
+            self.assertEqual([item.url for item in source.discover(date(2024, 1, 1))], [alias, interim])
+            item = source.publication(alias)
+            self.assertEqual(item.url, final)
+            self.assertEqual(item.related_urls, (interim,))
+            self.assertEqual(item.version_label, "final report")
+            self.assertEqual(item.documents[0].role, "main")
 
     def test_fsb_uses_report_categories_and_keeps_official_version_links(self):
         report = "https://www.fsb.org/2024/12/cross-border-payments-final-report/"

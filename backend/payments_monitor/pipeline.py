@@ -182,6 +182,7 @@ class Monitor:
                 and report.text_hash == extraction.text_hash
             )
             saved.status = "review" if unverifiable_pdf_change else "indexed"
+            saved.published_on = pub.published_on or saved.published_on
             saved.reason = "PDF bytes changed without an extracted text change." if unverifiable_pdf_change else None
             saved.attempts = 0
             saved.next_check = utcnow() + timedelta(days=1)
