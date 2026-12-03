@@ -67,8 +67,15 @@ def validate_findings(result: ChineseSummary, title: str, excerpts: list[dict]) 
     all_text = title + " " + " ".join(item["text"] for item in excerpts)
     if not all(CHINESE.search(line) for line in [result.title_zh, result.summary_zh]):
         raise SummaryError("The title or summary is not in Chinese")
-    if numeric_tokens(result.title_zh + " " + result.summary_zh) - numeric_tokens(all_text):
-        raise SummaryError("Title or summary contains numbers not present in the source")
+    unmatched_numbers = (
+        numeric_tokens(result.title_zh + " " + result.summary_zh)
+        - numeric_tokens(all_text)
+    )
+    if unmatched_numbers:
+        raise SummaryError(
+            f"Title or summary contains numbers not present in the source: "
+            f"{sorted(unmatched_numbers)}"
+        )
     if quantity_tokens(result.title_zh + " " + result.summary_zh) - quantity_tokens(all_text):
         raise SummaryError("Title or summary contains units not supported by the source")
     validated = []
@@ -104,7 +111,11 @@ class SummaryClient:
     def summarize(
         self, title: str, excerpts: list[dict], *, previous_error: str | None = None
     ) -> tuple[ChineseSummary, list[dict]]:
-        system_prompt = SYSTEM_PROMPT
+        system_prompt = SYSTEM_PROMPT + (
+            "\n写中文标题、摘要或结论时，引用数字须保留原文的数值、量级和精度。"
+            "单位名称可以翻译。结论里的数字须由该条引用的原文支持。"
+            "找不到直接依据时，使用有依据的定性表述。"
+        )
         if previous_error and ("numbers not present" in previous_error or "units not supported" in previous_error):
             system_prompt += "\n上一轮未通过数字或单位核验。"
         if previous_error and any(
