@@ -1,0 +1,56 @@
+source:
+  key: bis-cpmi
+  name: BIS CPMI
+  directory: https://www.bis.org/committees/cpmi/publications
+  allowed_hosts: [www.bis.org, bis.org]
+  interval_minutes: 60
+  initial_days: 45
+  overlap_days: 14
+  max_directory_pages: 12
+  # Enable local PDF retention only when appropriate for this source.
+  retain_files: false
+  topic_patterns:
+    - '\bcross[- ]border\b.{0,85}\b(?:payments?|settlement|clearing|remittances?)\b'
+    - '\b(?:payments?|settlement|clearing|remittances?)\b.{0,85}\bcross[- ]border\b'
+    - '\b(?:fast|instant|retail|large[- ]value) payment systems?\b'
+    - '\b(?:payment systems?|payments (?:ecosystem|infrastructure)|international remittances?)\b'
+    - '\bISO\s*20022\b'
+    - '\b(?:payment[- ]versus[- ]payment|PvP settlement)\b'
+    - '\b(?:CBDC|central bank digital currenc(?:y|ies))\b.{0,100}\bpayments?\b'
+additional_sources:
+  - key: fsb
+    name: FSB
+    adapter: fsb
+    directory: https://www.fsb.org/work-of-the-fsb/financial-innovation-and-structural-change/cross-border-payments/
+    allowed_hosts: [www.fsb.org, fsb.org]
+    interval_minutes: 60
+    initial_days: 900
+    overlap_days: 30
+    max_directory_pages: 1
+    topic_patterns:
+      - '\bcross[- ]border\b.{0,85}\b(?:payments?|settlement|clearing|remittances?)\b'
+      - '\b(?:payments?|settlement|clearing|remittances?)\b.{0,85}\bcross[- ]border\b'
+      - '\b(?:international remittances?|remittance corridors?|correspondent banking|ISO\s*20022)\b'
+  - key: imf
+    name: IMF
+    adapter: imf
+    directory: https://api.crossref.org/prefixes/10.5089/works
+    allowed_hosts: [api.crossref.org, doi.org, www.imf.org, imf.org, www.elibrary.imf.org, elibrary.imf.org]
+    interval_minutes: 60
+    initial_days: 550
+    overlap_days: 90
+    max_directory_pages: 1
+    topic_patterns:
+      - '\b(?:cross[- ]border|international|global)\b.{0,28}\b(?:payments?|payment systems?|remittances?)\b'
+      - '\b(?:payments?|remittances?|settlement)\b.{0,45}\bcross[- ]border\b'
+      - '\b(?:international remittances?|remittance corridors?|ISO\s*20022)\b'
+limits:
+  request_timeout_seconds: 20
+  max_html_bytes: 3000000
+  max_pdf_bytes: 20000000
+  max_pdf_pages: 70
+  max_summary_pages: 12
+  max_summary_chars: 18000
+  model_jobs_per_cycle: 4
+  max_attempts: 3
+timezone: Asia/Shanghai

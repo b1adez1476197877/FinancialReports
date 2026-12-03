@@ -1,0 +1,1 @@
+"""International payments report monitor."""
