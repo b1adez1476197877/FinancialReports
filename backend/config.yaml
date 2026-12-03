@@ -92,6 +92,54 @@ additional_sources:
     max_directory_pages: 1
     topic_patterns:
       - '\bcross[- ]border\b.{0,45}\b(?:interchange fees|payments?|remittances?)\b'
+  - key: fpc
+    name: Faster Payments Council
+    adapter: fpc
+    directory: https://fasterpaymentscouncil.org/Guides-Research?category=652
+    allowed_hosts: [fasterpaymentscouncil.org, www.fasterpaymentscouncil.org]
+    interval_minutes: 60
+    initial_days: 1100
+    overlap_days: 45
+    max_directory_pages: 1
+    topic_patterns:
+      - '\bcross[- ]border\b.{0,85}\b(?:payments?|settlement|remittances?)\b'
+      - '\b(?:payments?|remittances?)\b.{0,60}\bcross[- ]border\b'
+  - key: atlantic-council
+    name: Atlantic Council
+    adapter: atlantic
+    directory: https://www.atlanticcouncil.org/wp-json/wp/v2/posts
+    allowed_hosts: [www.atlanticcouncil.org, atlanticcouncil.org]
+    interval_minutes: 60
+    initial_days: 900
+    overlap_days: 45
+    max_directory_pages: 3
+    topic_patterns:
+      - '\b(?:cross[- ]border|international)\b.{0,55}\b(?:payments?|settlement|remittances?)\b'
+      - '\b(?:global payment systems?|international remittances?|correspondent banking)\b'
+  - key: paypers
+    name: The Paypers
+    adapter: paypers
+    directory: https://thepaypers.com/sitemap_index.xml
+    allowed_hosts: [thepaypers.com, www.thepaypers.com]
+    interval_minutes: 180
+    initial_days: 545
+    overlap_days: 90
+    max_directory_pages: 4
+    topic_patterns:
+      - '\b(?:cross[- ]border|international)\b.{0,55}\b(?:payments?|settlement|remittances?|scaling|finance)\b'
+      - '\b(?:payments?|remittances?|real[- ]time payments?)\b.{0,65}\bcross[- ]border\b'
+  - key: pymnts
+    name: PYMNTS Intelligence
+    adapter: pymnts
+    directory: https://www.pymnts.com/report/study/global-money-movement-cross-border-payments/
+    allowed_hosts: [www.pymnts.com, pymnts.com]
+    interval_minutes: 60
+    initial_days: 900
+    overlap_days: 60
+    max_directory_pages: 1
+    topic_patterns:
+      - '\bcross[- ]border\b.{0,65}\b(?:payments?|transactions?|remittances?)\b'
+      - '\b(?:payments?|digital wallets?|remittances?)\b.{0,70}\bcross[- ]border\b'
 limits:
   request_timeout_seconds: 20
   max_html_bytes: 3000000

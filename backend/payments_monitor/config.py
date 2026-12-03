@@ -12,7 +12,7 @@ import yaml
 class SourceConfig(BaseModel):
     key: str = Field(pattern=r"^[a-z0-9-]+$")
     name: str
-    adapter: Literal["bis", "fsb", "imf", "ecb", "fed", "boj", "psr"] = "bis"
+    adapter: Literal["bis", "fsb", "imf", "ecb", "fed", "boj", "psr", "fpc", "atlantic", "paypers", "pymnts"] = "bis"
     directory: HttpUrl
     research_directory: HttpUrl | None = None
     allowed_hosts: list[str] = Field(min_length=1)

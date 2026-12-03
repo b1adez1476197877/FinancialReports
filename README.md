@@ -1,6 +1,6 @@
 # 国际支付报告监测 V1
 
-系统定时监测 BIS CPMI、FSB、IMF、欧洲央行、美联储、日本银行和英国支付系统监管局的国际支付报告。报告库支持按机构筛选，展示中文摘要、官方原文、附件及关联版本。通知采用本地预览。 [V1 详细设计](./international_payments_monitor_v1_design.md)
+系统定时监测国际支付报告。报告库支持按机构筛选，展示中文摘要、官方原文、附件及关联版本。通知采用本地预览。 [V1 详细设计](./international_payments_monitor_v1_design.md)
 
 ## 使用 Docker Compose 启动
 
@@ -50,6 +50,10 @@ docker compose exec backend python -m payments_monitor collect --url "https://ww
 | 美联储 | [FEDS Notes 年度研究档案](https://www.federalreserve.gov/econres/notes/feds-notes/default.htm) | 筛选跨境支付研究，使用官方文章正文引用。 |
 | 日本银行 | [支付与结算系统报告](https://www.boj.or.jp/en/research/brp/psr/index.htm) | 优先提取报告的跨境支付章节，页码引用指向该章节 PDF。 |
 | 英国支付系统监管局 | [跨境银行卡交换费专题](https://www.psr.org.uk/our-work/market-reviews/market-review-into-cross-border-interchange-fees/) | 收录市场审查、研究与咨询文件，使用发布页的正式地址去重，关联同一审查的阶段报告。 |
+| 美国快速支付委员会 | [跨境支付研究资料](https://fasterpaymentscouncil.org/Guides-Research?category=652) | 收录报告与白皮书，提取官方 PDF，以报告页面的出版编号去重。 |
+| 大西洋理事会 | [研究报告和简报](https://www.atlanticcouncil.org/in-depth-research-reports/) | 按机构公开接口的正式出版类别查找相关研究报告，优先引用发布时提供的正文。 |
+| The Paypers | [公开站点地图](https://thepaypers.com/sitemap_index.xml) | 从报告栏目筛选跨境支付资料，引用公开发布页的报告简介。 |
+| PYMNTS Intelligence | [Global Money Movement 研究系列](https://www.pymnts.com/report/study/global-money-movement-cross-border-payments/) | 收录跨境数字钱包研究及地区版，引用发布页公开的摘要和主要发现。 |
 
 有正文 PDF 的报告使用该文件页码。只取得机构摘要的报告标注「基于官方摘要」。只知道出版月份或年份的 IMF 报告按原有日期精度展示。默认首次回溯 FSB 900 天、IMF 550 天，各机构分别记录最近一次成功采集。IMF 的正文重新可访问后，可按 DOI 定向重采，补齐页码引用。
 
