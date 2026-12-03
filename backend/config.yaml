@@ -140,6 +140,163 @@ additional_sources:
     topic_patterns:
       - '\bcross[- ]border\b.{0,65}\b(?:payments?|transactions?|remittances?)\b'
       - '\b(?:payments?|digital wallets?|remittances?)\b.{0,70}\bcross[- ]border\b'
+  - key: world-bank
+    name: World Bank
+    adapter: world-bank
+    directory: https://remittanceprices.worldbank.org/resources
+    research_directory: https://api.crossref.org/prefixes/10.1596/works
+    allowed_hosts: [remittanceprices.worldbank.org, api.crossref.org, api.openalex.org, doi.org, openknowledge.worldbank.org]
+    interval_minutes: 360
+    initial_days: 1050
+    overlap_days: 90
+    max_directory_pages: 1
+    topic_patterns: ['\bremittances?\b']
+  - key: swift
+    name: Swift
+    adapter: swift
+    directory: https://www.swift.com/insights/publications?category=Payments
+    research_directory: https://gala.gre.ac.uk/cgi/search/simple?q=SWIFT+Institute
+    allowed_hosts: [www.swift.com, gala.gre.ac.uk]
+    interval_minutes: 360
+    initial_days: 1800
+    overlap_days: 90
+    max_directory_pages: 2
+    topic_patterns: &international_payments
+      - '\b(?:cross[-‐‑– ]border|international|global)\b.{0,60}\b(?:payments?|settlements?|remittances?)\b'
+      - '\b(?:payments?|settlements?|remittances?)\b.{0,60}\b(?:cross[-‐‑– ]border|international)\b'
+      - '\b(?:correspondent banking|remittance corridors?|ISO\s*20022)\b'
+  - key: boe
+    name: Bank of England
+    adapter: boe
+    directory: https://www.bankofengland.co.uk/sitemap/payment-and-settlement
+    research_directory: https://www.bis.org/project/meridian-fx
+    allowed_hosts: [www.bankofengland.co.uk, bankofengland.co.uk, www.bis.org]
+    interval_minutes: 360
+    initial_days: 900
+    overlap_days: 90
+    max_directory_pages: 1
+    topic_patterns:
+      - '\b(?:Meridian FX|cross[- ]border payments?|foreign exchange settlement|FX settlement)\b'
+  - key: rba
+    name: Reserve Bank of Australia
+    adapter: rba
+    directory: https://www.rba.gov.au/payments-and-infrastructure/resources/publications/index.html
+    research_directory: https://www.rba.gov.au/publications/bulletin/
+    joint_directory: https://www.bis.org/project/mandala
+    allowed_hosts: [www.rba.gov.au, rba.gov.au, www.bis.org]
+    interval_minutes: 360
+    initial_days: 1100
+    overlap_days: 90
+    max_directory_pages: 2
+    topic_patterns:
+      - '\b(?:cross[- ]border|international)\b.{0,60}\b(?:payments?|settlements?|remittances?)\b'
+      - '\b(?:payments?|settlements?|remittances?)\b.{0,60}\bcross[- ]border\b'
+      - '\b(?:Project Mandala|remittance corridors?)\b'
+  - key: fca
+    name: Financial Conduct Authority
+    adapter: fca
+    directory: https://www.fca.org.uk/about/supervision/regulatory-priorities
+    research_directory: https://www.gov.uk/api/search.json
+    allowed_hosts: [www.fca.org.uk, www.gov.uk, assets.publishing.service.gov.uk]
+    interval_minutes: 360
+    initial_days: 750
+    overlap_days: 90
+    max_directory_pages: 2
+    topic_patterns: *international_payments
+  - key: occ
+    name: Office of the Comptroller of the Currency
+    adapter: occ
+    directory: https://www.occ.gov/publications-and-resources/publications/comptrollers-handbook/index-comptrollers-handbook.html
+    allowed_hosts: [www.occ.gov, occ.gov]
+    interval_minutes: 360
+    initial_days: 2200
+    overlap_days: 90
+    max_directory_pages: 1
+    topic_patterns:
+      - '\b(?:cross[- ]border|international) (?:payments?|remittances?)\b'
+      - '\b(?:foreign correspondent banking|payment systems)\b'
+  - key: senate-banking
+    name: U.S. Senate Committee on Banking, Housing, and Urban Affairs
+    adapter: senate-banking
+    directory: https://www.govinfo.gov/rss/crpt.xml
+    allowed_hosts: [www.govinfo.gov, govinfo.gov]
+    interval_minutes: 360
+    initial_days: 365
+    overlap_days: 45
+    max_directory_pages: 1
+    topic_patterns: *international_payments
+  - key: epc
+    name: European Payments Council
+    adapter: epc
+    directory: https://www.ecb.europa.eu/paym/groups/erpb/html/index.en.html
+    allowed_hosts: [www.ecb.europa.eu]
+    interval_minutes: 360
+    initial_days: 750
+    overlap_days: 90
+    max_directory_pages: 1
+    topic_patterns: ['\b(?:SEPA|SCT Inst|one[- ]leg out|cross[- ]border)\b']
+  - key: fasb
+    name: Financial Accounting Standards Board
+    adapter: fasb
+    directory: https://kpmg.com/us/en/frv/asu.html
+    allowed_hosts: [kpmg.com, fasb.org, www.fasb.org, storage.fasb.org]
+    interval_minutes: 360
+    initial_days: 730
+    overlap_days: 60
+    max_directory_pages: 5
+    topic_patterns: *international_payments
+  - key: wef
+    name: World Economic Forum
+    adapter: wef
+    directory: https://www.asean-deal.org/information
+    allowed_hosts: [www.asean-deal.org, reports.weforum.org, www3.weforum.org]
+    interval_minutes: 360
+    initial_days: 1000
+    overlap_days: 60
+    max_directory_pages: 1
+    topic_patterns: ['\bcross[- ]border (?:digital )?payments?\b']
+  - key: mckinsey
+    name: McKinsey
+    adapter: mckinsey
+    directory: https://www.mckinsey.com/industries/financial-services/our-insights/payments
+    research_directory: https://www.mckinsey.com/insights/rss
+    joint_directory: https://www.abe-eba.eu/publications/
+    allowed_hosts: [www.mckinsey.com, www.abe-eba.eu]
+    interval_minutes: 360
+    initial_days: 2300
+    overlap_days: 90
+    max_directory_pages: 1
+    topic_patterns: ['\bglobal payments report\b', '\b(?:cross[- ]border|international) payments?\b']
+  - key: bernstein
+    name: Bernstein
+    adapter: bernstein
+    directory: https://www.bernstein.com/sitemap.xml
+    allowed_hosts: [www.bernstein.com]
+    interval_minutes: 360
+    initial_days: 365
+    overlap_days: 45
+    max_directory_pages: 1
+    topic_patterns: *international_payments
+  - key: global-payments
+    name: Global Payments
+    adapter: globalpayments
+    directory: https://investors.globalpayments.com/news-events/press-releases
+    allowed_hosts: [investors.globalpayments.com]
+    interval_minutes: 360
+    initial_days: 900
+    overlap_days: 60
+    max_directory_pages: 15
+    topic_patterns: ['\bcommerce and payment trends report\b']
+  - key: worldpay
+    name: Worldpay
+    adapter: worldpay
+    directory: https://worldpay.com/en/research-and-reports
+    allowed_hosts: [worldpay.com, www.worldpay.com]
+    interval_minutes: 360
+    initial_days: 1000
+    overlap_days: 60
+    max_directory_pages: 1
+    topic_patterns: ['\bglobal payments report\b']
 limits:
   request_timeout_seconds: 20
   max_html_bytes: 3000000

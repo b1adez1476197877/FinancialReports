@@ -41,6 +41,8 @@ docker compose exec backend python -m payments_monitor collect --url "https://ww
 
 ## 报告来源
 
+已为清单中的 25 家机构配置采集任务。网页的机构下拉框列出已配置的来源，报告数量取决于各目录中实际符合国际支付主题的出版物。多入口来源会在某个目录不可用时继续处理其他入口的报告，同时在健康接口保留该机构的错误状态。
+
 | 机构 | 发现入口 | 来源处理 |
 | --- | --- | --- |
 | BIS CPMI | [官方出版物目录](https://www.bis.org/committees/cpmi/publications) | 采集报告、附件及显式版本关系。 |
@@ -54,6 +56,20 @@ docker compose exec backend python -m payments_monitor collect --url "https://ww
 | 大西洋理事会 | [研究报告和简报](https://www.atlanticcouncil.org/in-depth-research-reports/) | 按机构公开接口的正式出版类别查找相关研究报告，优先引用发布时提供的正文。 |
 | The Paypers | [公开站点地图](https://thepaypers.com/sitemap_index.xml) | 从报告栏目筛选跨境支付资料，引用公开发布页的报告简介。 |
 | PYMNTS Intelligence | [Global Money Movement 研究系列](https://www.pymnts.com/report/study/global-money-movement-cross-border-payments/) | 收录跨境数字钱包研究及地区版，引用发布页公开的摘要和主要发现。 |
+| 世界银行 | [汇款价格季度简报](https://remittanceprices.worldbank.org/resources)、[世界银行登记的出版物](https://api.crossref.org/prefixes/10.1596/works) | 季报引用 PDF 页码，汇款专题书目按 DOI 和世界银行知识库记录核对摘要。 |
+| Swift | [支付出版物](https://www.swift.com/insights/publications?category=Payments)、[格林威治大学机构库](https://gala.gre.ac.uk/cgi/search/simple?q=SWIFT+Institute) | 收录支付研究，并核对作者机构库存档的 Swift 工作论文。 |
+| 英格兰银行 | [支付与结算专题](https://www.bankofengland.co.uk/sitemap/payment-and-settlement)、[Meridian FX 联合项目](https://www.bis.org/project/meridian-fx) | 收录跨境结算报告和项目正式 PDF。 |
+| 澳大利亚储备银行 | [支付出版物](https://www.rba.gov.au/payments-and-infrastructure/resources/publications/index.html)、[Bulletin](https://www.rba.gov.au/publications/bulletin/)、[Mandala 联合项目](https://www.bis.org/project/mandala) | 从官方目录和联合项目筛选支付研究，引用报告或研究文章自身的 PDF。 |
+| 英国金融行为监管局 | [监管优先事项](https://www.fca.org.uk/about/supervision/regulatory-priorities)、[英国政府政策报告](https://www.gov.uk/government/publications/payments-forward-plan) | 收录支付监管报告，以及 FCA 参与的支付愿景委员会发布的联合报告，保留委员会署名。 |
+| 美国货币监理署 | [监管手册目录](https://www.occ.gov/publications-and-resources/publications/comptrollers-handbook/index-comptrollers-handbook.html) | 筛选支付系统与代理行专题，从当前版本提取手册 PDF。 |
+| 美国参议院银行委员会 | [GovInfo 国会报告 RSS](https://www.govinfo.gov/rss/crpt.xml) | 监测滚动更新，核对参议院报告编号、提交委员会和支付主题。 |
+| 欧洲支付理事会 | [欧元零售支付委员会会议档案](https://www.ecb.europa.eu/paym/groups/erpb/html/index.en.html) | 核对 EPC 自署的 SEPA 支付方案进展报告及正式编号，引用 PDF。 |
+| 美国财务会计准则委员会 | [KPMG 年度准则更新索引](https://kpmg.com/us/en/frv/asu.html) | 从年度表格定位 FASB 发布的准则更新，按标题筛选国际支付主题，原文链接指向 FASB。 |
+| 世界经济论坛 | [ASEAN 数字经济项目出版物](https://www.asean-deal.org/information) | 在项目目录筛选 WEF 发布的 PDF，检查正文是否讨论跨境支付。 |
+| 麦肯锡 | [支付研究](https://www.mckinsey.com/industries/financial-services/our-insights/payments)、[官方 RSS](https://www.mckinsey.com/insights/rss)、[欧洲银行业协会出版物](https://www.abe-eba.eu/publications/) | 按年份区分全球支付年报，同时采集两机构联合署名的公开支付白皮书。 |
+| Bernstein | [公开网站地图](https://www.bernstein.com/sitemap.xml) | 监测公开白皮书，按标题及官方简介筛选；机构客户研报平台需要单独订阅。 |
+| Global Payments | [投资者关系发布目录](https://investors.globalpayments.com/news-events/press-releases) | 收录年度商务与支付趋势报告，摘要依据为公司公布的研究发现。 |
+| Worldpay | [研究报告目录](https://worldpay.com/en/research-and-reports) | 跟踪全球支付年报及往期归档，引用公开的地区摘要和趋势。 |
 
 有正文 PDF 的报告使用该文件页码。只取得机构摘要的报告标注「基于官方摘要」。只知道出版月份或年份的 IMF 报告按原有日期精度展示。默认首次回溯 FSB 900 天、IMF 550 天，各机构分别记录最近一次成功采集。IMF 的正文重新可访问后，可按 DOI 定向重采，补齐页码引用。
 
@@ -66,6 +82,18 @@ ssh -N -L 8080:127.0.0.1:8080 user@your-server
 ```
 
 前端负责同域 `/api/` 转发，后端运行一个实例。Compose 的 `monitor-data` 卷保存 SQLite，以及来源配置允许留存的 PDF。重建容器时继续挂载同一卷。迁移服务器前备份该卷。目录、定时、主题规则及 PDF 处理上限见 [后端配置](./backend/config.yaml)。
+
+### 更新已挂载代码的云端后端
+
+当前服务器将仓库的后端代码目录和配置文件分别挂载到容器的 `/app/payments_monitor` 和 `/app/config.yaml`。本次新增来源都在这两个位置。Windows 提交并推送后，在服务器项目目录执行：
+
+```sh
+git pull --ff-only
+sudo docker compose -p financialreports restart backend
+curl -fsS http://127.0.0.1:8080/api/health
+```
+
+第一条同步代码和配置，第二条让 Python 重新加载它们。第三条返回已加载的来源及各自的采集状态；首次扫描完成前，该来源的最近成功时间可能为空。
 
 ## 本地调试和测试
 

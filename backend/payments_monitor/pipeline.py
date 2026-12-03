@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from .config import Settings
 from .content import Excerpt, digest, model_context, pdf_text, web_text
 from .database import Asset, Candidate, Database, Notification, Report, Series, Source, Summary, publication_order, utcnow
-from .source import Listing, Publication, PublicationSource, SourceError, series_title
+from .source import Listing, PartialDiscoveryError, Publication, PublicationSource, SourceError, series_title
 from .summarizer import SummaryClient, SummaryError
 
 
@@ -102,11 +102,14 @@ class Monitor:
         try:
             items = self.source.discover(cutoff)
         except SOURCE_FAILURES as exc:
-            log.warning("Directory discovery failed: %s", exc)
+            partial = isinstance(exc, PartialDiscoveryError)
+            if partial:
+                stats["discovered"] = len(self.register(exc.items, historical=last_success is None, complete_scan=False))
+            log.warning("Directory discovery failed for %s: %s", self.key, exc)
             with self.db.sessions.begin() as session:
                 session.get(Source, self.key).last_error = str(exc)[:500]
             stats["errors"] += 1
-            return None
+            return cutoff if partial else None
         stats["discovered"] = len(self.register(items, historical=last_success is None, complete_scan=True))
         return cutoff
 
@@ -127,6 +130,14 @@ class Monitor:
                 elif force:
                     candidate.next_check = None
                     ids.append(candidate.id)
+                elif candidate.status == "indexed" and (
+                    item.published_on is None or item.published_on != candidate.published_on
+                ):
+                    # An annual series can publish a new edition at its existing URL.
+                    # Keep the usual recheck delay even for an undated directory entry.
+                    candidate.status = "pending"
+                    if item.published_on is not None:
+                        candidate.published_on = item.published_on
             if complete_scan:
                 source = session.get(Source, self.key)
                 source.last_success = utcnow()
@@ -157,7 +168,7 @@ class Monitor:
 
     def process_candidate(self, candidate: Candidate) -> None:
         pub = self.source.publication(candidate.url, candidate.published_on)
-        if pub is None or not self.source.relates_to_payments(pub.title, pub.abstract, self.patterns):
+        if pub is None or not self.source.relates_to_payments(pub.title, f"{pub.abstract} {pub.topic_evidence}", self.patterns):
             with self.db.sessions.begin() as session:
                 saved = session.get(Candidate, candidate.id)
                 saved.status = "skipped" if pub is None or pub.abstract else "review"
@@ -197,7 +208,9 @@ class Monitor:
         asset_status = "registered"
         if main:
             try:
-                _, data = self.source.fetch(main.url, self.settings.limits.max_pdf_bytes, pdf=True)
+                data = pub.main_pdf_bytes
+                if data is None:
+                    _, data = self.source.fetch(main.url, self.settings.limits.max_pdf_bytes, pdf=True)
                 file_hash = sha256(data).hexdigest()
                 excerpts = pdf_text(data, self.settings.limits.max_pdf_pages)
                 if self.config.retain_files:
@@ -250,6 +263,29 @@ class Monitor:
             session.delete(session.get(Series, old_id))
         return series_id
 
+    @staticmethod
+    def move_publication_url(session: Session, report: Report, new_url: str) -> None:
+        old_url = report.url
+        landing = session.scalar(select(Asset).where(
+            Asset.report_id == report.id, Asset.url == old_url, Asset.role.in_(("abstract", "web")),
+        ))
+        archive = session.scalar(select(Asset).where(Asset.report_id == report.id, Asset.url == new_url))
+        if landing:
+            if archive:
+                session.delete(landing)
+            else:
+                landing.url = new_url
+        summary = session.get(Summary, report.id)
+        if summary:
+            findings = [dict(finding) for finding in summary.findings]
+            for finding in findings:
+                if finding.get("source_url") == old_url:
+                    finding["source_url"] = new_url
+                    if archive and landing and finding.get("asset_id") == landing.id:
+                        finding["asset_id"] = archive.id
+            summary.findings = findings
+        report.url = new_url
+
     def save_version(self, session: Session, pub: Publication, historical: bool, extraction: Extraction) -> Report:
         stable_id = pub.stable_id or urlsplit(pub.url).path
         latest = session.scalar(select(Report).where(
@@ -282,6 +318,9 @@ class Monitor:
             revision=latest.revision + 1 if latest else 1, historical=historical,
             status="pending_summary" if extraction.basis else "metadata",
         )
+        if same_content and report.url != pub.url:
+            # An annual report may move from the current edition URL to an archive.
+            self.move_publication_url(session, report, pub.url)
         report.series_id = series_id
         report.title = pub.title
         report.publisher = pub.publisher

@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
 from datetime import date, datetime
 import re
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -17,6 +18,32 @@ class SourceError(Exception):
 class Listing:
     url: str
     published_on: date | None
+
+
+class PartialDiscoveryError(SourceError):
+    """One catalog failed while another returned usable entries for the same source."""
+
+    def __init__(self, message: str, items: list[Listing]) -> None:
+        super().__init__(message)
+        self.items = items
+
+
+def discover_catalogues(cutoff: date, catalogues: Iterable[tuple[str, Callable[[date], list[Listing]]]]) -> list[Listing]:
+    entries = {}
+    failures = []
+    for name, discover in catalogues:
+        try:
+            items = discover(cutoff)
+        except PartialDiscoveryError as exc:
+            failures.append(f"{name}: {exc}")
+            items = exc.items
+        except (httpx.HTTPError, SourceError) as exc:
+            failures.append(f"{name}: {exc}")
+            continue
+        entries.update((item.url, item) for item in items)
+    if failures:
+        raise PartialDiscoveryError(" / ".join(failures), list(entries.values()))
+    return list(entries.values())
 
 
 @dataclass(frozen=True)
@@ -40,6 +67,8 @@ class Publication:
     related_urls: tuple[str, ...]
     stable_id: str | None = None
     published_period: str | None = None
+    topic_evidence: str = ""
+    main_pdf_bytes: bytes | None = field(default=None, repr=False, compare=False)
 
 
 def words(node) -> str:
