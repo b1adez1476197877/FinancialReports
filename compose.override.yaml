@@ -1,0 +1,25 @@
+# 本地开发用覆盖配置，与服务器 /home/deploy/FinancialReports/compose.override.yaml 同语义。
+# 全部使用相对路径：Compose 会按本文件所在目录解析，因此 Windows 和 Linux 上都能用，
+# 这一份可以直接提交进仓库、两边共用。
+#
+# 生效方式：
+#   docker compose up -d           # 首次启用，或改动了本文件里的挂载配置
+#   docker compose restart backend # 之后每次改代码或 config.yaml（不需要 build）
+#
+# 说明：
+#   - 代码与配置都以只读方式挂载，容器只负责执行，不会写回宿主机；
+#   - 数据库和留存的 PDF 仍在命名卷 monitor-data 的 /data 下，与挂载无关；
+#   - 每次重启都会触发一轮 25 个来源的采集，调试时可以临时设置
+#     PAYMENTS_SCHEDULE=0（例如在 shell 里 export 后再 up -d，或临时加进本文件）。
+
+services:
+  backend:
+    volumes:
+      - type: bind
+        source: ./backend/payments_monitor
+        target: /app/payments_monitor
+        read_only: true
+      - type: bind
+        source: ./backend/config.yaml
+        target: /app/config.yaml
+        read_only: true
