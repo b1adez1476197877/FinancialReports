@@ -3,11 +3,11 @@ from unittest import TestCase
 
 import httpx
 
-from payments_monitor.atlantic import AtlanticSource
 from payments_monitor.config import load_settings
-from payments_monitor.fpc import FpcSource
-from payments_monitor.paypers import PaypersSource
-from payments_monitor.pymnts import PymntsSource
+from payments_monitor.sources.atlantic import AtlanticSource
+from payments_monitor.sources.fpc import FpcSource
+from payments_monitor.sources.paypers import PaypersSource
+from payments_monitor.sources.pymnts import PymntsSource
 
 
 class IndustrySourceTests(TestCase):

@@ -10,12 +10,12 @@ from sqlalchemy import select, update
 
 from payments_monitor.config import load_settings
 from payments_monitor.content import Excerpt
-from payments_monitor.database import Candidate, Database, Report
-from payments_monitor.fasb import FasbSource
-from payments_monitor.globalpayments import GlobalPaymentsSource
+from payments_monitor.db import Candidate, Database, Report
 from payments_monitor.pipeline import Monitor
-from payments_monitor.wef import WefSource
-from payments_monitor.worldpay import WorldpaySource
+from payments_monitor.sources.fasb import FasbSource
+from payments_monitor.sources.globalpayments import GlobalPaymentsSource
+from payments_monitor.sources.wef import WefSource
+from payments_monitor.sources.worldpay import WorldpaySource
 
 
 class CommerceReportTests(TestCase):
@@ -140,7 +140,7 @@ class CommerceReportTests(TestCase):
             source = WefSource(self.settings, client, self.configs["wef"])
             listing, = source.discover(date(2025, 10, 1))
             self.assertEqual(listing.url, url)
-            with patch("payments_monitor.wef.pdf_text", return_value=[
+            with patch("payments_monitor.sources.wef.pdf_text", return_value=[
                     Excerpt("Executive summary Digital trade across ASEAN.", page=3),
                     Excerpt("References: cross-border payments", page=12)]):
                 report = source.publication(url)

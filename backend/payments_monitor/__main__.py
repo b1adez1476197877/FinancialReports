@@ -9,10 +9,10 @@ from sqlalchemy import select
 
 from .api import clients
 from .config import load_settings
-from .database import Database, Notification, Report
+from .db import Database, Notification, Report
 from .pipeline import Monitor
-from .source import SourceError
 from .sources import build_sources
+from .sources.base import SourceError
 from .summarizer import SummaryClient
 
 

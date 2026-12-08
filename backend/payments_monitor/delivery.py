@@ -4,7 +4,7 @@ from enum import Enum
 
 from sqlalchemy import update
 
-from .database import Database, Delivery, Notification, utcnow
+from .db import Database, Delivery, Notification, utcnow
 
 
 class Outcome(Enum):

@@ -3,10 +3,10 @@ from unittest import TestCase
 
 import httpx
 
-from payments_monitor.bernstein import BernsteinSource
 from payments_monitor.config import load_settings
-from payments_monitor.mckinsey import McKinseySource
-from payments_monitor.source import PartialDiscoveryError
+from payments_monitor.sources.base import PartialDiscoveryError
+from payments_monitor.sources.bernstein import BernsteinSource
+from payments_monitor.sources.mckinsey import McKinseySource
 
 
 class PublicResearchTests(TestCase):

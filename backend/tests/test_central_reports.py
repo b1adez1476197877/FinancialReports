@@ -5,11 +5,14 @@ from unittest.mock import patch
 
 import httpx
 
-from payments_monitor.central_reports import BoeSource, OccSource, RbaSource, WorldBankSource
 from payments_monitor.config import load_settings
 from payments_monitor.content import Excerpt
-from payments_monitor.senate_reports import SenateSource
-from payments_monitor.source import PartialDiscoveryError
+from payments_monitor.sources.base import PartialDiscoveryError
+from payments_monitor.sources.boe import BoeSource
+from payments_monitor.sources.occ import OccSource
+from payments_monitor.sources.rba import RbaSource
+from payments_monitor.sources.senate_reports import SenateSource
+from payments_monitor.sources.world_bank import WorldBankSource
 
 
 class CentralReportTests(TestCase):
@@ -71,7 +74,7 @@ class CentralReportTests(TestCase):
             "name": "Reserve Bank of Australia", "joint_directory": "https://www.bis.org/project/mandala",
         })
         imprint = [Excerpt("Publication date: 28 October 2024. Partners include Reserve Bank of Australia.", page=2)]
-        with patch("payments_monitor.bis_projects.pdf_text", return_value=imprint), self.assertRaises(PartialDiscoveryError) as partial:
+        with patch("payments_monitor.sources.bis_projects.pdf_text", return_value=imprint), self.assertRaises(PartialDiscoveryError) as partial:
             source.discover(date(2024, 10, 1))
         listing, = partial.exception.items
         pub = source.publication(listing.url)

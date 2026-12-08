@@ -3,13 +3,13 @@ from unittest import TestCase
 
 import httpx
 
-from payments_monitor.boj import BojSource
 from payments_monitor.config import load_settings
-from payments_monitor.ecb import EcbSource
-from payments_monitor.fed import FedSource
-from payments_monitor.fsb import FsbSource
-from payments_monitor.imf import ImfSource
-from payments_monitor.psr import PsrSource
+from payments_monitor.sources.boj import BojSource
+from payments_monitor.sources.ecb import EcbSource
+from payments_monitor.sources.fed import FedSource
+from payments_monitor.sources.fsb import FsbSource
+from payments_monitor.sources.imf import ImfSource
+from payments_monitor.sources.psr import PsrSource
 
 
 class AddedSourceTests(TestCase):

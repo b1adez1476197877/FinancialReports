@@ -6,11 +6,11 @@ import httpx
 
 from payments_monitor.config import load_settings
 from payments_monitor.content import Excerpt
-from payments_monitor.epc import EpcSource
-from payments_monitor.fca import FcaSource
-from payments_monitor.mckinsey_joint import EBA_HOST, joint_catalog
-from payments_monitor.source import PartialDiscoveryError, PublicationSource
-from payments_monitor.swift import SwiftSource
+from payments_monitor.sources.base import PartialDiscoveryError, PublicationSource
+from payments_monitor.sources.epc import EpcSource
+from payments_monitor.sources.fca import FcaSource
+from payments_monitor.sources.mckinsey_joint import EBA_HOST, joint_catalog
+from payments_monitor.sources.swift import SwiftSource
 
 
 class AssociationSourceTests(TestCase):
@@ -85,7 +85,7 @@ class AssociationSourceTests(TestCase):
             self.assertIsNone(listing.published_on)
             cover = "www.epc-cep.eu EPC177-26 Version 1.0 Date issued: 1 June 2026 Status update on SEPA"
             with patch.object(source, "fetch", return_value=(listing.url, b"pdf")), patch(
-                "payments_monitor.epc.pdf_text", return_value=(Excerpt(cover, page=1),)
+                "payments_monitor.sources.epc.pdf_text", return_value=(Excerpt(cover, page=1),)
             ) as extract:
                 pub = source.publication(listing.url)
                 self.assertEqual(pub.published_on, date(2026, 6, 1))
@@ -104,7 +104,7 @@ class AssociationSourceTests(TestCase):
             listing, = source.discover(date(2026, 1, 1))
             self.assertEqual(listing.published_on, date(2026, 3, 25))
             with patch.object(source, "fetch", return_value=(listing.url, b"pdf")), patch(
-                "payments_monitor.fca.pdf_text", return_value=(Excerpt("Pension funding"),)
+                "payments_monitor.sources.fca.pdf_text", return_value=(Excerpt("Pension funding"),)
             ) as extract:
                 self.assertIsNone(source.publication(listing.url))
                 extract.return_value = (Excerpt("Transparency on the cost of cross-border payments", page=8),)
@@ -142,7 +142,7 @@ class AssociationSourceTests(TestCase):
                 source.discover(date(2025, 1, 1))
             listing, = error.exception.items
             self.assertEqual(listing.url, "https://www.gov.uk" + path)
-            with patch("payments_monitor.fca.pdf_text", return_value=(Excerpt("Enhancing cross-border payments", page=7),)):
+            with patch("payments_monitor.sources.fca.pdf_text", return_value=(Excerpt("Enhancing cross-border payments", page=7),)):
                 pub = source.publication(listing.url)
                 self.assertEqual(pub.published_on, date(2026, 2, 26))
                 self.assertIn("HM Treasury, Bank of England, FCA and PSR", pub.publisher)

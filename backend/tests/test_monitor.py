@@ -9,10 +9,10 @@ from sqlalchemy import func, select
 
 from payments_monitor.api import create_app
 from payments_monitor.config import load_settings
-from payments_monitor.database import Candidate, Database, Delivery, Notification, Report, Summary, utcnow
+from payments_monitor.db import Candidate, Database, Delivery, Notification, Report, Summary, utcnow
 from payments_monitor.delivery import Outcome, recover_interrupted_deliveries, send_preview
 from payments_monitor.pipeline import Monitor
-from payments_monitor.source import CmpiSource
+from payments_monitor.sources.bis import CmpiSource
 from payments_monitor.summarizer import ChineseSummary, SummaryClient, SummaryError, validate_findings
 
 

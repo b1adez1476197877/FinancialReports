@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 
 from .config import Settings
 from .content import Excerpt, digest, model_context, pdf_text, web_text
-from .database import Asset, Candidate, Database, Notification, Report, Series, Source, Summary, publication_order, utcnow
-from .source import Listing, PartialDiscoveryError, Publication, PublicationSource, SourceError, series_title
+from .db import Asset, Candidate, Database, Notification, Report, Series, Source, Summary, publication_order, utcnow
+from .sources.base import Listing, PartialDiscoveryError, Publication, PublicationSource, SourceError, series_title
 from .summarizer import SummaryClient, SummaryError
 
 
