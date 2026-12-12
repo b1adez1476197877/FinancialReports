@@ -44,7 +44,8 @@ class AddedSourceTests(TestCase):
             return httpx.Response(200, html=page)
 
         with httpx.Client(transport=httpx.MockTransport(respond)) as client:
-            source = EcbSource(self.settings, client, self.configs["ecb"])
+            config = self.configs["ecb"].model_copy(update={"progress_directory": None})
+            source = EcbSource(self.settings, client, config)
             self.assertEqual([item.url for item in source.discover(date(2026, 1, 1))], [pdf])
             item = source.publication(pdf)
             self.assertEqual(item.report_type, "research")
@@ -53,6 +54,47 @@ class AddedSourceTests(TestCase):
             self.assertEqual(item.abstract, "Research on international settlement.")
             self.assertEqual(item.documents[0].role, "main")
             self.assertFalse(any("papers-2025" in path for path in paths))
+
+    def test_ecb_collects_digital_euro_progress_reports(self):
+        # ECB 的索引卡片存在 href 与标题/日期错位的情况，日期以 URL 为准。
+        index = """
+        <h1>Progress on the digital euro</h1>
+        <div class="item"><a href="/euro/digital_euro/progress/html/ecb.depro261202.en.html">
+          <p class="date">30 October 2025</p>
+          <p class="title">Digital euro progress report - From vision to readiness</p></a></div>
+        <div class="item"><a href="/euro/digital_euro/progress/html/ecb.deprp202510.en.html">
+          <p class="date">2 December 2026</p>
+          <p class="title">Preparation phase of a digital euro - Closing report</p></a></div>
+        """
+        report = """
+        <meta property="article:published_time" content="2026-12-02">
+        <h1>Digital euro progress report - From vision to readiness</h1>
+        <main><p>This year we took important steps towards a digital euro.</p>
+        <a href="/euro/digital_euro/progress/shared/pdf/ecb.depro261202.en.pdf">Download</a>
+        <a href="/euro/digital_euro/timeline/profuse/shared/pdf/ecb.dep260320_tsp_workshops.en.pdf">Other</a></main>
+        """
+
+        def respond(request):
+            html = report if request.url.path.endswith("ecb.depro261202.en.html") else index
+            return httpx.Response(200, html=html)
+
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            source = EcbSource(self.settings, client, self.configs["ecb"])
+            listings = source.discover_progress(date(2026, 1, 1))
+            self.assertEqual(
+                [item.url for item in listings],
+                ["https://www.ecb.europa.eu/euro/digital_euro/progress/html/ecb.depro261202.en.html"],
+            )
+            item = source.publication(listings[0].url)
+            self.assertEqual(item.title, "Digital euro progress report - From vision to readiness")
+            self.assertEqual(item.published_on, date(2026, 12, 2))
+            self.assertEqual(item.stable_id, "ecb.depro261202")
+            self.assertEqual(item.report_type, "progress")
+            self.assertEqual(
+                item.documents[0].url,
+                "https://www.ecb.europa.eu/euro/digital_euro/progress/shared/pdf/ecb.depro261202.en.pdf",
+            )
+            self.assertIn("important steps", item.abstract)
 
     def test_fed_uses_research_text_without_treating_cited_pdf_as_its_report(self):
         path = "/econres/notes/feds-notes/cross-border-payments-20260826.html"

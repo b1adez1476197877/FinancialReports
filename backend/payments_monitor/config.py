@@ -19,6 +19,7 @@ class SourceConfig(BaseModel):
     ] = "bis"
     directory: HttpUrl
     research_directory: HttpUrl | None = None
+    progress_directory: HttpUrl | None = None
     joint_directory: HttpUrl | None = None
     allowed_hosts: list[str] = Field(min_length=1)
     interval_minutes: int = Field(ge=1)

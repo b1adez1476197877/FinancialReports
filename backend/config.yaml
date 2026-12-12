@@ -49,6 +49,7 @@ additional_sources:
     adapter: ecb
     directory: https://www.ecb.europa.eu/press/intro/publications/html/index.en.html
     research_directory: https://www.ecb.europa.eu/press/research-publications/working-papers/html/index.en.html
+    progress_directory: https://www.ecb.europa.eu/euro/digital_euro/progress/html/index.en.html
     allowed_hosts: [www.ecb.europa.eu, ecb.europa.eu]
     interval_minutes: 60
     initial_days: 900
@@ -57,6 +58,7 @@ additional_sources:
     topic_patterns:
       - '\b(?:cross[- ]border|cross[- ]currency|international)\b.{0,45}\b(?:payments?|settlement|remittances?)\b'
       - '\b(?:international remittances?|ISO\s*20022|interlinking (?:fast )?payment systems?)\b'
+      - '\bdigital euro\b'
   - key: fed
     name: Federal Reserve
     adapter: fed
