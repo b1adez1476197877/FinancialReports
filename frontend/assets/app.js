@@ -69,8 +69,8 @@ function detailURL(id, previousSearch = "") {
 
 function scanLabel(health) {
   if (!health) return "暂时无法读取采集状态";
-  const failed = (health.sources || []).filter((source) => source.source_error).map((source) => source.name);
-  if (failed.length) return failed.join("、") + " 最近一次采集失败";
+  const failed = (health.sources || []).filter((source) => source.source_error);
+  if (failed.length) return failed.length + " 个来源采集失败";
   if (!health.last_successful_scan) return "等待首次采集";
   const value = new Intl.DateTimeFormat("zh-CN", {
     month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
@@ -128,11 +128,17 @@ function listPage(data, health, params) {
   const { items, page, page_size: pageSize, total } = data;
   const sources = health?.sources || [];
   const search = params.size ? "?" + params.toString() : "";
+  const context = sources.length
+    ? sources.slice(0, 3).map((item) => item.name).join(" / ") + " 等 " + sources.length + " 个来源"
+    : "国际支付报告";
+  const state = element("p", "source-state", scanLabel(health),
+    health?.llm_configured === false ? element("span", null, " · 摘要模型未配置") : null);
+  const failedNames = (health?.sources || []).filter((item) => item.source_error).map((item) => item.name);
+  if (failedNames.length) state.title = failedNames.join("、");
   const header = element("header", "page-header",
-    element("div", null, element("p", "context", sources.map((item) => item.name).join(" / ")),
+    element("div", null, element("p", "context", context),
       element("h1", null, "报告库")),
-    element("p", "source-state", scanLabel(health),
-      health?.llm_configured === false ? element("span", null, " · 摘要模型未配置") : null),
+    state,
   );
   const hasFilters = Boolean(params.get("q")?.trim() || params.get("report_type") || params.get("source_key"));
   const count = element("div", "list-header", element("p", "total", total + " 份报告"),
