@@ -8,9 +8,25 @@
   --accent: #1a4fd6;
   --accent-soft: #eef2fe;
   --alert: #b42318;
+  --hover: #fafafa;
+  --placeholder: #9a9a9a;
   font-family: "Helvetica Neue", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0b0b0c;
+  --ink: #f0efec;
+  --muted: #9a9a96;
+  --line: #26262a;
+  --line-strong: #f0efec;
+  --accent: #7d97ff;
+  --accent-soft: #161a2a;
+  --alert: #ff8a80;
+  --hover: #131315;
+  --placeholder: #6d6d6a;
 }
 
 * { box-sizing: border-box; }
@@ -32,6 +48,23 @@ button:disabled { cursor: default; opacity: .32; }
 .brand-mark i { display: none; }
 .nav-link { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .nav-link:hover { color: var(--ink); }
+
+.nav-actions { display: flex; align-items: center; gap: 16px; }
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+}
+.theme-toggle:hover { border-color: var(--ink); }
+.theme-toggle svg { width: 16px; height: 16px; display: block; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
 /* ---------- 页面骨架 ---------- */
 .content { padding: 0 0 56px; min-height: calc(100vh - 220px); }
@@ -114,20 +147,20 @@ button:disabled { cursor: default; opacity: .32; }
   font-weight: 400;
   letter-spacing: 0;
 }
-.field input::placeholder { color: #9a9a9a; }
+.field input::placeholder { color: var(--placeholder); }
 .action {
   height: 44px;
   padding: 0 24px;
   border: 1px solid var(--ink);
   border-radius: 0;
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
 }
-.action:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.action:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
 
 /* ---------- 列表 ---------- */
 .list-header {
@@ -159,7 +192,7 @@ button:disabled { cursor: default; opacity: .32; }
   letter-spacing: .1em;
   padding-top: 3px;
 }
-.report-row:hover { background: #fbfbfb; }
+.report-row:hover { background: var(--hover); }
 .report-row h2 {
   margin: 9px 0 8px;
   font-size: 21px;

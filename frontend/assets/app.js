@@ -1,4 +1,28 @@
 const app = document.querySelector("#app");
+const themeToggle = document.querySelector(".theme-toggle");
+
+function syncThemeToggle() {
+  if (!themeToggle) return;
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  const label = dark ? "切换到浅色模式" : "切换到深色模式";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.setAttribute("aria-label", label);
+  themeToggle.title = label;
+}
+
+if (themeToggle) {
+  syncThemeToggle();
+  themeToggle.addEventListener("click", () => {
+    const dark = document.documentElement.getAttribute("data-theme") !== "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    try {
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch (error) {
+      /* 隐私模式下 localStorage 可能不可用，忽略 */
+    }
+    syncThemeToggle();
+  });
+}
 
 const reportTypes = {
   report: "专题报告",
